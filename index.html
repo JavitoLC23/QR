@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087b68">
+  <title>Enviar comprobante de pago</title>
+  <style>
+    :root{--green:#087b68;--ink:#172522;--muted:#66736f;--line:#dfe8e5}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:26px 16px;display:grid;place-items:center;background:linear-gradient(145deg,#eaf7f3,#f7faf9 55%,#e8f1ee);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+    .card{width:min(100%,490px);background:#fff;border:1px solid #e6eeeb;border-radius:24px;padding:28px;box-shadow:0 18px 55px #173d3014}
+    .mark{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:#e5f5f0;color:var(--green);font-size:25px;margin-bottom:18px}
+    h1{font-size:25px;letter-spacing:-.6px;margin:0 0 8px}
+    .intro{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 22px}
+    label{display:block;font-size:13px;font-weight:650;margin:17px 0 7px}
+    input,textarea{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:#fff;outline:none}
+    input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #087b6818}
+    input[type=file]{padding:12px;background:#fbfdfc}
+    .hint{font-size:12px;color:var(--muted);margin:7px 0 0;line-height:1.45}
+    button{width:100%;border:0;border-radius:13px;background:var(--green);color:white;font:inherit;font-weight:700;padding:15px;margin-top:23px;cursor:pointer}
+    button:disabled{opacity:.65;cursor:wait}
+    .privacy{margin-top:16px;padding:12px;border-radius:11px;background:#f4f8f6;color:#5c6c66;font-size:12px;line-height:1.5}
+    .foot{margin-top:20px;text-align:center;font-size:11px;color:#82908b}
+    .hp{position:absolute;left:-5000px}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark" aria-hidden="true">↗</div>
+    <h1>Enviar comprobante</h1>
+    <p class="intro">Completá tus datos y adjuntá el comprobante de tu pago para que podamos revisarlo.</p>
+
+    <form name="comprobantes" method="POST" action="/gracias.html"
+          data-netlify="true" netlify-honeypot="campo-trampa"
+          enctype="multipart/form-data">
+      <input type="hidden" name="form-name" value="comprobantes">
+      <p class="hp">
+        <label>No completar: <input name="campo-trampa"></label>
+      </p>
+
+      <label for="name">Nombre y apellido</label>
+      <input id="name" name="nombre" type="text" autocomplete="name"
+             placeholder="Ej.: Juan Pérez" required maxlength="100">
+
+      <label for="phone">Número de teléfono</label>
+      <input id="phone" name="telefono" type="tel" inputmode="tel"
+             autocomplete="tel" placeholder="Ej.: 261 555 1234"
+             required maxlength="30">
+
+      <label for="amount">Importe abonado (ARS)</label>
+      <input id="amount" name="importe" type="number" inputmode="decimal"
+             min="1" step="0.01" placeholder="Ej.: 15000" required>
+
+      <label for="file">Comprobante de pago</label>
+      <input id="file" name="comprobante" type="file"
+             accept="image/*" capture="environment" required>
+      <p class="hint">Podés sacar una foto en el momento o elegir una imagen de tu galería. Formatos de imagen habituales. Tamaño máximo: 8 MB por envío.</p>
+
+      <label for="reference">Comentario (opcional)</label>
+      <textarea id="reference" name="comentario" rows="3" maxlength="300"
+                placeholder="Ej.: pago de pedido 123"></textarea>
+
+      <button id="send" type="submit">Enviar comprobante</button>
+    </form>
+
+    <div class="privacy">🔒 No te pedimos tu contraseña ni acceso a Mercado Pago. Recibir una captura no confirma que el pago esté acreditado: el comprobante debe revisarse.</div>
+    <div class="foot">Recepción de comprobantes</div>
+  </main>
+  <script>
+    const form = document.querySelector('form');
+    const file = document.getElementById('file');
+    const button = document.getElementById('send');
+    form.addEventListener('submit', (event) => {
+      const chosen = file.files[0];
+      if (!chosen) return;
+      if (chosen.size > 8 * 1024 * 1024) {
+        event.preventDefault();
+        alert('El archivo supera los 8 MB. Elegí uno más liviano.');
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Enviando…';
+    });
+  </script>
+</body>
+</html>
